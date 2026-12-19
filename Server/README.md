@@ -1,6 +1,4 @@
 # SH Digital Studio — API server
-ADMIN_EMAIL=sayed@gamil.com
-ADMIN_PASSWORD=sayedul@743544
 
 REST API and content backend for the SH Digital Studio website and its admin
 CMS (`/admin` in the Next.js client). It stores projects, industry categories,
@@ -121,11 +119,13 @@ All responses use `{ success, message, data }` (errors add `errorSources`).
 | `GET /services`, `GET /services/:slug` | Services |
 | `GET /legal/privacy`, `GET /legal/terms` | Legal pages |
 | `GET /sitemap` | Slugs and dates for the sitemap |
+| `GET /project-control/:id` | Site on/off status for a client site: `{ clientEnabled, serverEnabled, message }` only (CDN-cached 30 s; setup steps in `Client/README.md` → Project control) |
 | `POST /inquiries` | Contact form (rate limited, honeypot, time trap, daily cap per e-mail) |
 
 **Admin (session cookie required)** — `/api/admin/…`: `auth` (login, logout,
 logout-all, me, password), `dashboard`, `projects`, `categories`, `services`,
-`profile`, `settings`, `media`, `inquiries`, `clients` (private client tracker). Every router applies `auth()`
+`profile`, `settings`, `media`, `inquiries`, `clients` (private client tracker),
+`project-controls` (client site on/off switches). Every router applies `auth()`
 itself; only `POST /admin/auth/login` is open.
 
 ## Security model

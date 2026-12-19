@@ -5,7 +5,7 @@ import validateRequest from "../../../middlewares/validateRequest";
 import { InquiryControllers } from "../Inquiry/inquiry.controller";
 import { InquiryValidations } from "../Inquiry/inquiry.validation";
 import { PROJECT_TYPES } from "../Project/project.constant";
-import { slugParams } from "../shared/shared.validation";
+import { idParams, slugParams } from "../shared/shared.validation";
 import { PublicControllers } from "./public.controller";
 
 // Read-only content for the public website (published data only) plus the
@@ -48,6 +48,13 @@ router.get("/services/:slug", withSlug, PublicControllers.getService);
 
 router.get("/profile", PublicControllers.getProfile);
 router.get("/sitemap", PublicControllers.getSitemap);
+
+// Site on/off status for client sites (Project Control), by record _id
+router.get(
+  "/project-control/:id",
+  validateRequest(z.object({ params: idParams })),
+  PublicControllers.getProjectControlStatus,
+);
 
 router.post(
   "/inquiries",

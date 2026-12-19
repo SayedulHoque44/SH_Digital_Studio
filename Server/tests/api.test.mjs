@@ -591,3 +591,64 @@ describe("client projects (private tracker)", () => {
     }
   });
 });
+
+describe("project control (site on/off switches)", () => {
+  test("every admin endpoint requires a session", async () => {
+    for (const [method, path] of [
+      ["GET", "/admin/project-controls"],
+      ["POST", "/admin/project-controls"],
+      ["PATCH", "/admin/project-controls/000000000000000000000000"],
+      ["DELETE", "/admin/project-controls/000000000000000000000000"],
+    ]) {
+      const response = await request(method, path, { body: method === "POST" || method === "PATCH" ? { name: "X" } : undefined });
+      assert.equal(response.status, 401, `${method} ${path}`);
+    }
+  });
+
+  test("create, toggle, public status, delete", async () => {
+    const cookie = await login();
+    const created = await request("POST", "/admin/project-controls", {
+      cookie,
+      body: { name: "Control Test Site", injected: "x", message: "Back at 10:00" },
+    });
+    assert.equal(created.status, 201, created.text);
+    const doc = created.json.data;
+    assert.equal(doc.injected, undefined);
+    assert.equal(doc.clientEnabled, true, "on by default");
+    assert.equal(doc.serverEnabled, true, "on by default");
+
+    const status = await request("GET", `/public/project-control/${doc._id}`);
+    assert.equal(status.status, 200, status.text);
+    assert.deepEqual(status.json.data, { clientEnabled: true, serverEnabled: true, message: "Back at 10:00" });
+    assert.match(status.headers.get("cache-control") || "", /s-maxage=30/);
+    assert.ok(!status.text.includes("Control Test Site"), "the name is never public");
+
+    const off = await request("PATCH", `/admin/project-controls/${doc._id}`, { cookie, body: { clientEnabled: false } });
+    assert.equal(off.status, 200, off.text);
+    assert.equal(off.json.data.clientEnabled, false);
+    assert.equal(off.json.data.name, "Control Test Site", "a toggle keeps the other fields");
+    const afterOff = await request("GET", `/public/project-control/${doc._id}`);
+    assert.equal(afterOff.json.data.clientEnabled, false);
+    assert.equal(afterOff.json.data.serverEnabled, true);
+
+    const removed = await request("DELETE", `/admin/project-controls/${doc._id}`, { cookie });
+    assert.equal(removed.status, 200);
+    const gone = await request("GET", `/public/project-control/${doc._id}`);
+    assert.equal(gone.status, 404);
+    assert.equal(gone.headers.get("cache-control"), "no-store", "a 404 is never cached");
+  });
+
+  test("bad ids and unknown client project links are rejected", async () => {
+    const cookie = await login();
+    const badId = await request("GET", "/public/project-control/not-an-id");
+    assert.equal(badId.status, 400);
+    const badLink = await request("POST", "/admin/project-controls", {
+      cookie,
+      body: { name: "Bad Link", clientProject: "000000000000000000000000" },
+    });
+    assert.equal(badLink.status, 400, badLink.text);
+    const noName = await request("POST", "/admin/project-controls", { cookie, body: {} });
+    assert.equal(noName.status, 400);
+    assertNoLeak(badId);
+  });
+});

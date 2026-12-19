@@ -90,6 +90,12 @@ Legend: `[x]` done · `[ ]` to do · 👤 owner action
 - [x] 4.15m API dev port 3001 → 8080 (owner): server `PORT` default, client `API_ORIGIN` default, example envs, READMEs, CLAUDE.md, TRD. Removes the 3000-busy → 3001 clash with the API
 - [ ] 4.15h 👤 Decide: `cn()` (tailwind-merge) drops `text-eyebrow`/`text-lead` when combined with a colour class — every `Eyebrow` and `PageHero` intro renders as plain 16px text instead of the spec. Fix = `extendTailwindMerge` font-size group in `lib/utils.ts` (visible change sitewide)
 
+- [x] 4.15p Project Control (owner request): module `ProjectControl` (model/validation/service/controller/routes), admin `/api/admin/project-controls`, public `GET /api/public/project-control/:id` (3 fields via `toProjectControlStatus`, CDN-cacheable 30 s); admin page `/admin/project-controls` (Website/Server switches with confirm-off, Copy status URL, add/edit modal, remove); sidebar link; skeleton. API tests +3 (new ones pass)
+- [x] 4.15s Receipts (owner request): `/admin/receipts` — studio-issued client receipts, inline double-click editing, PDF via print (`lib/receipts.ts`, `components/features/Admin/Receipts/`), sidebar link, skeleton. No server change, no new dependency
+- [ ] 4.15t Browser-check `/admin/receipts` (edit, add/remove items, tax, PDF output, 390 px) with a signed-in session — part of 4.8
+- [ ] 4.15q 👤 Deploy the API (`npm run deploy`) and the site, then add each client site in Project control and put its status URL in that site's `PROJECT_CONTROL_URL` (EBP: `proxy.ts` ready in the EBP repo)
+- [ ] 4.15r ⚠ Docs vs code: `verifyOrigin` is commented out in `Server/src/app/routes/index.ts` (since 72e418f) while TRD §7.5 says it is enforced → server lint has 2 errors (unused import) and the test "requests from a foreign origin are refused" fails (200 ≠ 403). Owner to decide: re-enable it (check the cause of the original origin issue) or update TRD §7.5 + the test
+
 ### 4C. Launch (owner)
 - [ ] 4.16 👤 Rotate MongoDB password, JWT secret and both AWS key pairs (old `.gitignore` did not exclude `.env`)
 - [ ] 4.17 👤 Create own admin with `npm run seed:admin`
@@ -119,3 +125,10 @@ Legend: `[x]` done · `[ ]` to do · 👤 owner action
 - 2026-11-12 — Admin Clients page mobile layout fixes (Needs attention rows, client card renewal rows).
 - 2026-11-12 — Copyable payment / monthly budget statements in the client project editor.
 - 2026-11-12 — Statements show BDT math (`$20 × 126 = ৳2,520`) on plan, payments, totals, funds and costs (incl. month total costs breakdown).
+- 2026-12-10 — 4.15p: Project Control module + admin page; PRD A11, Schema 3.11, TRD API/§7.14, AppFlow. Server typecheck ✅; client tsc ✅ eslint ✅; API tests 40/41 (the 1 failure is pre-existing, see 4.15r).
+- 2026-12-11 — Project Control: switches are now independent (owner): Website → site `proxy.ts` only, Server → API middleware only. Admin confirm text per switch; PRD A11, AppFlow, Client README updated.
+- 2026-12-19 — 4.15s: Admin receipt generator (`/admin/receipts`); PRD A12 + Non-Goal 3 exception, AppFlow. Client tsc ✅ eslint ✅.
+- 2026-12-19 — Receipts: "Change name or logo" link to Site settings → Branding (issuer stays the studio's saved brand).
+- 2026-12-19 — Receipts: Add item, branding link and payment method (type + last 4) moved to the toolbar; item remove on hover; payment remembered across new receipts.
+- 2026-12-19 — Receipts: notes field removed (owner).
+- 2026-12-19 — Receipts: default "Billed to" = Sayedul Hoque / SH / owner e-mail (owner).

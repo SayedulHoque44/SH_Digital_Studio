@@ -204,3 +204,11 @@ export const toServiceCard = (service: Doc) =>
     startingPrice: nonEmptyText(service.startingPrice),
     timeline: nonEmptyText(service.timeline),
   });
+
+// Project Control status for a client site: only the switches and the
+// optional message - never the name or the linked client project.
+export const toProjectControlStatus = (control: Doc) => ({
+  clientEnabled: control.clientEnabled !== false,
+  serverEnabled: control.serverEnabled !== false,
+  message: control.message || null,
+});

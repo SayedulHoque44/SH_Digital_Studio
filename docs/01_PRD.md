@@ -60,6 +60,8 @@ A solo studio needs to win clients with proof of work, but:
 - **A8** I can change my name and password and "sign out everywhere".
 - **A9** I can copy an industry page link + ready-made e-mail intro to send to a prospect.
 - **A10** I can keep a private record of each client project (client contact, links and repositories, which account owns hosting/domain/code, handover checklist, notes) and track its renewals (domain, hosting, maintenance, server): amount, cycle, who pays, paid-until date and a per-renewal reminder window. Overdue and due-soon renewals show in the admin only (sidebar badge, dashboard banner and card, "Needs attention" list). "Record payment" moves the due date forward and keeps a payment history. A **monthly budget** per project records salary, funds the client sends, carried-over balance, cost lines (USD/BDT with a monthly BDT rate, usage such as GB) and the remaining amount; money statistics (total credited, salary, funds, costs, renewal payments, balance; per year or all time) show on the Clients page and on each project. No e-mail reminders, no file uploads.
+- **A11** I can turn a client's deployed **website** and **server** off and on from `/admin/project-controls`. Each project gets a public status URL (by record id) that I copy into the target site (`PROJECT_CONTROL_URL`); the **Website** switch makes the site show its "temporarily unavailable" page (503); the **Server** switch makes the client's API answer 503 (website stays up). The status URL returns only the two switches and an optional message. Target sites fail open (unreachable status → site stays on).
+- **A12** I can make a **receipt for my own clients** at `/admin/receipts`: issuer = studio brand/contact from Site settings (not editable there); client, number, date, method, period, items, tax are edited in place (double-click); totals computed; **Download receipt** prints the same layout to PDF. Nothing stored on the server (draft in browser `localStorage`). Never other companies' branding.
 
 ## 5. Success metrics
 
@@ -80,7 +82,7 @@ The coding agent **must not** build these without an explicit change to this doc
 
 1. **Public user accounts, registration or login** for visitors. Only admins sign in.
 2. **Admin self-registration** or an HTTP endpoint that creates admin accounts.
-3. **Payments, checkout, pricing calculators, invoices** or storing payment data (card/bank details). *Exception (A10):* the admin-only client tracker records amounts and dates of payments received or made — no card data, no online payment.
+3. **Payments, checkout, pricing calculators, invoices** or storing payment data (card/bank details). *Exception (A10):* the admin-only client tracker records amounts and dates of payments received or made — no card data, no online payment. *Exception (A12):* receipts for the studio's own clients (no storage, no payment processing).
 4. **Blog / articles / comments** (the previous project's blog was removed).
 5. **Quizzes, courses, students, videos-for-sale** — anything from the previous Easy Bangla Patente product (archived in `_legacy/`).
 6. **Multi-language / i18n** and RTL support.

@@ -103,7 +103,7 @@ Module pattern (mandatory for new server features): `*.model.ts` → `*.interfac
 
 - Base: `/api` (Express). Envelope: `{ success, message, data }`; errors `{ success:false, message, errorSources:[{path,message}] }`; never a stack trace.
 - Public (`/api/public/*`, no auth, published data only via whitelisting mappers in `modules/Public/public.mappers.ts`):
-  `GET settings · home · profile · legal/:doc · projects · projects/:slug · categories · categories/:slug · services · services/:slug · sitemap`; `POST inquiries`.
+  `GET settings · home · profile · legal/:doc · projects · projects/:slug · categories · categories/:slug · services · services/:slug · sitemap · project-control/:id`; `POST inquiries`. `project-control/:id` sends `Cache-Control: public, s-maxage=30, stale-while-revalidate=60` (the only cacheable API response; 404s stay `no-store`).
 - Admin (`/api/admin/*`, cookie session, `auth()` on every router except login):
   - `auth`: `POST login · POST logout · POST logout-all · GET me · PATCH me · PATCH password`
   - `projects`: `GET / · GET options · GET preview/:slug · PATCH reorder · POST / · GET /:id · PATCH /:id · POST /:id/duplicate · DELETE /:id`
@@ -113,6 +113,7 @@ Module pattern (mandatory for new server features): `*.model.ts` → `*.interfac
   - `media`: `GET config · GET / · POST / · POST upload-url · GET /:id/usage · PATCH /:id · DELETE /:id`
   - `inquiries`: `GET / · GET /:id · PATCH /:id · DELETE /:id`
   - `clients`: `GET / · POST / · GET /:id · PATCH /:id · DELETE /:id · POST /:id/renewals/:renewalId/payments` (private; mutations do not revalidate the site)
+  - `project-controls`: `GET / · POST / · GET /:id · PATCH /:id · DELETE /:id` (partial PATCH for toggles; no site revalidation)
   - `dashboard`: `GET /` (includes `renewals: { overdue, dueSoon, items }`)
 - Health: `GET /api/health` (no DB details).
 
@@ -149,6 +150,7 @@ Templates: `Client/.env.example`, `Server/.env.example` (placeholders only).
 11. **Inquiries**: honeypot + browser-measured `fillMs` (< 2.5 s = silently dropped) + rate limits; IP stored only as salted hash; response never claims an e-mail was sent.
 12. **Client env values** (`clientprojects.envSets`) are encrypted at rest with AES-256-GCM (`utils/secretBox.ts`, key `DATA_ENCRYPTION_KEY`), excluded from the list endpoint, decrypted only for single-project admin responses. Without a working key the values are reported locked and saves keep the stored ciphertext.
 13. **Database safety**: tests refuse any DB not ending in `_test`. Never drop/migrate `patenteDB`. Seeds use `$setOnInsert` (never overwrite edits).
+14. **Project Control**: the public status route reads `projectcontrols` only, through `toProjectControlStatus` (3 fields). Target sites must check it server-side (Next `proxy.ts`), time out fast and **fail open**.
 
 ## 8. Quality gates (must pass before a task is "done")
 

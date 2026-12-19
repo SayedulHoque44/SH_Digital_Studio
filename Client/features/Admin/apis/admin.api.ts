@@ -12,6 +12,8 @@ import type {
   IOption,
   IPaginatedResponse,
   IPaymentPayload,
+  IProjectControl,
+  IProjectControlPayload,
 } from "../interface/admin.interface";
 
 /*
@@ -30,6 +32,7 @@ const ENDPOINT = {
   SETTINGS: (path = "") => `/admin/settings${path}`,
   MEDIA: (path = "") => `/admin/media${path}`,
   CLIENTS: (path = "") => `/admin/clients${path}`,
+  PROJECT_CONTROLS: (path = "") => `/admin/project-controls${path}`,
 };
 
 const data = <T>(promise: Promise<{ data: IApiResponse<T> }>) => promise.then((response) => response.data.data);
@@ -132,6 +135,15 @@ const ClientApis = {
     data<IClientProject>(api.post(ENDPOINT.CLIENTS(`/${id}/renewals/${renewalId}/payments`), payload)),
 };
 
+// ----------------------------- Project Control (site on/off) -----------------------------
+const ProjectControlApis = {
+  list: () => data<IProjectControl[]>(api.get(ENDPOINT.PROJECT_CONTROLS())),
+  create: (payload: IProjectControlPayload) => data<IProjectControl>(api.post(ENDPOINT.PROJECT_CONTROLS(), payload)),
+  update: ({ id, payload }: { id: string; payload: IProjectControlPayload }) =>
+    data<IProjectControl>(api.patch(ENDPOINT.PROJECT_CONTROLS(`/${id}`), payload)),
+  remove: (id: string) => data<null>(api.delete(ENDPOINT.PROJECT_CONTROLS(`/${id}`))),
+};
+
 const AdminApis = {
   AuthApis,
   DashboardApis,
@@ -142,6 +154,7 @@ const AdminApis = {
   SettingsApis,
   MediaApis,
   ClientApis,
+  ProjectControlApis,
 };
 
 export default AdminApis;

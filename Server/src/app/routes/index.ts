@@ -8,6 +8,7 @@ import { InquiryRoutes } from "../modules/Inquiry/inquiry.routes";
 import { MediaRoutes } from "../modules/Media/media.routes";
 import { ProfileRoutes } from "../modules/Profile/profile.routes";
 import { ProjectRoutes } from "../modules/Project/project.routes";
+import { ProjectControlRoutes } from "../modules/ProjectControl/projectControl.routes";
 import { PublicRoutes } from "../modules/Public/public.routes";
 import { ServiceRoutes } from "../modules/Service/service.routes";
 import { SiteSettingsRoutes } from "../modules/SiteSettings/siteSettings.routes";
@@ -30,6 +31,7 @@ const adminRoutes = [
   { path: "/admin/media", route: MediaRoutes },
   { path: "/admin/inquiries", route: InquiryRoutes },
   { path: "/admin/clients", route: ClientProjectRoutes },
+  { path: "/admin/project-controls", route: ProjectControlRoutes },
 ];
 
 publicRoutes.forEach(route => router.use(route.path, route.route));

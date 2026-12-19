@@ -50,6 +50,8 @@
 | `/admin/media` | Media library grid + details drawer |
 | `/admin/clients` | Private client tracker: summary tiles, "Needs attention" renewals, project cards (filter + search) |
 | `/admin/clients/new`, `/admin/clients/[id]` | Client project editor (renewal overview + tabs) |
+| `/admin/project-controls` | Project control: table of client sites with Website/Server switches, Copy status URL, add/edit modal, remove |
+| `/admin/receipts` | Receipt generator for the studio's clients. Toolbar (outside the receipt, keeps screenshots clean): Add item, Change name or logo (→ `/admin/settings?tab=branding`), Payment (type + card last 4 / reference), Currency, Tax. Double-click receipt values to edit; item ✕ on hover; no notes field; "Billed to" defaults to the owner (`DEFAULT_BILLED_TO`). New receipt (Yes/No; keeps currency/payment/tax). Download PDF (print → Save as PDF); draft in `localStorage` |
 | `/admin/profile` (`?tab=`) | Profile & About editor (7 tabs) |
 | `/admin/settings` (`?tab=`) | Site settings (9 tabs) |
 | `/admin/account` | Account & security |
@@ -176,6 +178,12 @@ Status chips with counts (All, New, Contacted, Qualified, Proposal sent, Won, Lo
 Admin lists/grids show skeleton rows/cards until data for the current filters arrives; cached data refreshes silently (table spinner only for refetches after an edit). All admin skeletons: `components/features/Admin/Skeletons.tsx`.
 
 Every delete/remove button in the admin asks Yes/No first (`fields/ConfirmDelete.tsx`, or a confirm modal for categories/media).
+
+### Project control (site on/off)
+- Table: project (+ linked client, message) · **Website** switch · **Server** switch · status URL (`<NEXT_PUBLIC_SITE_URL>/api/public/project-control/<_id>`) + **Copy URL** · edit / remove (Yes/No).
+- Turning a switch **off** asks first ("Turn off the website of X?"); turning **on** is immediate. Toast after each change.
+- **Add/Edit** modal: name (required), linked client project (optional select), message for the unavailable page (≤ 300).
+- Target behaviour (~1 min: CDN 30 s + target cache 60 s): **Website** off → the site's `proxy.ts` shows `/unavailable` (503). **Server** off → the API's `projectControl` middleware answers 503; the website itself stays up. Each switch affects only its own side.
 
 ### Media library
 Grid with search and kind filter (All/Images/Videos), pagination. "Add media": by URL (always) or upload (only when S3 configured — otherwise an info alert). Details drawer: copy URL, edit title/alt/caption/description/tags, delete with usage check. Missing alt text flagged on the card.

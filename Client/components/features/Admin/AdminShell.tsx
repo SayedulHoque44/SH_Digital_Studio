@@ -7,6 +7,8 @@ import React, { useMemo, useState } from "react";
 import {
   LuBriefcase,
   LuContact,
+  LuPower,
+  LuReceipt,
   LuExternalLink,
   LuFolderKanban,
   LuImage,
@@ -34,6 +36,8 @@ const NAV = [
   { key: "/admin/services", label: "Services", icon: LuBriefcase },
   { key: "/admin/inquiries", label: "Inquiries", icon: LuInbox },
   { key: "/admin/clients", label: "Clients", icon: LuContact },
+  { key: "/admin/project-controls", label: "Project control", icon: LuPower },
+  { key: "/admin/receipts", label: "Receipts", icon: LuReceipt },
   { key: "/admin/media", label: "Media library", icon: LuImage },
   { key: "/admin/profile", label: "Profile & about", icon: LuUserRound },
   { key: "/admin/settings", label: "Site settings", icon: LuSettings },

@@ -472,6 +472,10 @@ export function AdminPageSkeleton({ pathname }: { pathname: string }) {
           <ClientsBodySkeleton />
         </>
       );
+    case "project-controls":
+      return <ListPageSkeleton title="Project control" actions={1} filters={[]} columns={5} />;
+    case "receipts":
+      return <PageHeaderSkeleton title="Receipts" actions={2} />;
     case "media":
       return (
         <>

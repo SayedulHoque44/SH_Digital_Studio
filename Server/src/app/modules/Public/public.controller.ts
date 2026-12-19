@@ -3,6 +3,8 @@ import httpStatus from "http-status";
 import AppError from "../../error/AppError";
 import catchAsync from "../../utils/catchAsync";
 import sendResponse from "../../utils/sendResponse";
+import { ProjectControlServices } from "../ProjectControl/projectControl.service";
+import { toProjectControlStatus } from "./public.mappers";
 import { PublicServices } from "./public.service";
 
 const ok = <T>(res: Response, message: string, data: T) =>
@@ -59,7 +61,17 @@ const getSitemap = catchAsync(async (req, res) => {
   ok(res, "Sitemap retrieved", await PublicServices.getSitemap());
 });
 
+// Read by client sites on their server. Vercel's CDN may cache it for 30 s, so
+// a toggle reaches the site within about a minute (plus the site's own cache).
+const getProjectControlStatus = catchAsync(async (req, res) => {
+  const control = await ProjectControlServices.getProjectControlStatusFromDB(req.params.id);
+  if (!control) throw new AppError(httpStatus.NOT_FOUND, "Project control not found");
+  res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
+  ok(res, "Project control status retrieved", toProjectControlStatus(control));
+});
+
 export const PublicControllers = {
+  getProjectControlStatus,
   getSettings,
   getHome,
   getLegalPage,

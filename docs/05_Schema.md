@@ -206,6 +206,18 @@ Not stored (spam controls): `homepage` (honeypot), `fillMs`.
 
 Indexes: `{status, updatedAt:-1}`, `{renewals.paidUntil}`. Dates are calendar days at UTC midnight. Recording a payment: `periodFrom = paidUntil ?? paidOn`, `periodTo = periodFrom + cycles × cycle months` (day clamped to month end), `paidUntil = periodTo`. Ledger totals (computed in `Client/lib/ledger.ts`, not stored): available = funds + carriedOver; costs in BDT via the month's rate; remaining = available − costs; salary is reported separately.
 
+### 3.11 `projectcontrols` (ProjectControl — site on/off switches)
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `name` | String | required, ≤ 120 |
+| `clientProject` | ObjectId → `clientprojects` | optional (admin display only, must exist) |
+| `clientEnabled` | Boolean | default `true` — website on/off |
+| `serverEnabled` | Boolean | default `true` — API on/off |
+| `message` | String | ≤ 300, optional — shown on the target's unavailable page |
+| `createdAt`, `updatedAt` | Date | timestamps |
+
+Index: `{name}`. Public read by `_id` returns only `{ clientEnabled, serverEnabled, message }` (`toProjectControlStatus`).
+
 ### 3.10 `ratelimits` (RateLimit)
 `key` String **U** (collation en/strength 1, format `<type>:<clientIp>`) · `count` Number · `firstRequest` Date · `lastRequest` Date **TTL 3600 s**. No timestamps.
 
@@ -248,4 +260,5 @@ Cookie → verify JWT → load admin → reject if missing, `!isActive` or `toke
 | Admin `owner` / `editor` | Full CRUD (incl. drafts, internal notes) | Read / update | Read / update / delete | CRUD | Own account only (name, password) |
 | Next.js server (`INTERNAL_API_KEY`) | Same as anonymous; exempt from per-IP limits | | | | |
 `clientprojects`: admin CRUD only; anonymous visitors and the Next.js server have no access.
+`projectcontrols`: admin CRUD; anonymous may read only the switches + message of one record by `_id` (ids are not secret; nothing else is exposed, the linked client project never).
 No endpoint lists, creates or deletes admin accounts.

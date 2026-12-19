@@ -350,3 +350,23 @@ export interface IPaymentPayload {
   exchangeRate?: number | null;
   note?: string;
 }
+
+// ----------------------------- Project Control (site on/off) -----------------------------
+export interface IProjectControl {
+  _id: string;
+  name: string;
+  clientProject?: { _id: string; name: string; status?: TClientProjectStatus } | null;
+  clientEnabled: boolean;
+  serverEnabled: boolean;
+  message?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IProjectControlPayload {
+  name?: string;
+  clientProject?: string | null;
+  clientEnabled?: boolean;
+  serverEnabled?: boolean;
+  message?: string;
+}

@@ -35,6 +35,7 @@ export const ADMIN_KEYS = {
   mediaConfig: ["admin-media-config"],
   clients: ["admin-clients"],
   client: (id: string) => ["admin-client", id],
+  projectControls: ["admin-project-controls"],
 };
 
 const fresh = { refetchOnMount: true, staleTime: 0 } as const;
@@ -205,6 +206,23 @@ const useUpdateClientProject = () => useClientMutation(AdminApis.ClientApis.upda
 const useDeleteClientProject = () => useClientMutation(AdminApis.ClientApis.remove, "Client project deleted");
 const useRecordPayment = () => useClientMutation(AdminApis.ClientApis.recordPayment, "Payment recorded");
 
+// ----------------------------- Project Control (site on/off) -----------------------------
+// Switches for client sites; nothing on this website changes, so no revalidation
+const useProjectControlMutation = <TResponse, TRequest>(fn: (params: TRequest) => Promise<TResponse>, message?: string) => {
+  const queryClient = useQueryClient();
+  return useApiMutation<TResponse, TRequest>(fn, {
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.projectControls });
+      if (message) successToast(message);
+    },
+    onError: (error) => errorToast({ error }),
+  });
+};
+const useProjectControls = () => useApiQuery(ADMIN_KEYS.projectControls, AdminApis.ProjectControlApis.list, undefined, fresh);
+const useCreateProjectControl = () => useProjectControlMutation(AdminApis.ProjectControlApis.create, "Project added");
+const useUpdateProjectControl = () => useProjectControlMutation(AdminApis.ProjectControlApis.update);
+const useDeleteProjectControl = () => useProjectControlMutation(AdminApis.ProjectControlApis.remove, "Project removed");
+
 const AdminHooks = {
   useMe,
   useLogin,
@@ -251,6 +269,10 @@ const AdminHooks = {
   useUpdateClientProject,
   useDeleteClientProject,
   useRecordPayment,
+  useProjectControls,
+  useCreateProjectControl,
+  useUpdateProjectControl,
+  useDeleteProjectControl,
 };
 
 export default AdminHooks;

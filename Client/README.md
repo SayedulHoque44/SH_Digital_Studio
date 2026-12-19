@@ -69,9 +69,59 @@ from your local `.env`.
 | `/admin/projects`, `/admin/categories`, `/admin/services` | Content (drafts, preview, reorder, duplicate) |
 | `/admin/inquiries` | Contact-form leads |
 | `/admin/media` | Media library |
+| `/admin/project-controls` | Project control: switch a client site's website / server off and on (see below) |
 | `/admin/profile` | About page / profile |
 | `/admin/settings` | Branding, homepage, navigation, contact & social, SEO, announcement, legal, inquiries |
 | `/admin/account` | Name, password, sign out everywhere |
+
+## Project control (client site on/off switch)
+
+Turn a client's deployed site off and on from **Admin → Project control**.
+**Website** off → the client site shows its "We'll be back soon" page (HTTP
+503, not indexed by Google). **Server** off → the client's API answers 503
+(needs the API middleware, see the EBP server's `src/middlewares/projectControl.ts`);
+the website stays up but its data requests fail. Each switch affects only its own side. A change
+reaches the site within about a minute.
+
+**1. In this admin:** Project control → **Add project** (name, optional linked
+client project, optional message for the unavailable page) → **Copy URL**.
+The URL looks like `<NEXT_PUBLIC_SITE_URL>/api/public/project-control/<id>`
+and returns only `{ clientEnabled, serverEnabled, message }`.
+
+**2. In the client site** (reference copies: the EBP client repo):
+
+| # | What | Where it goes in the other project |
+| --- | --- | --- |
+| 1 | `app/unavailable/page.tsx` | `app/unavailable/page.tsx` |
+| 2 | `proxy.ts` | Project root, next to `package.json` (with a `src/` folder: `src/proxy.ts`) |
+| 3 | Environment variable `PROJECT_CONTROL_URL` = the copied URL | That site's Vercel project → Settings → Environment Variables (Production), then **redeploy** |
+
+Both files are needed: the page alone redirects to the homepage, because it is
+only shown when `proxy.ts` sends visitors there.
+
+**Check in the client site first**
+
+- **Next.js 16** → use `proxy.ts` as is. **Next 15 or older** → name the file
+  `middleware.ts` and rename `export async function proxy(` to
+  `export async function middleware(`.
+- **Already has a `middleware.ts` / `proxy.ts`?** Don't overwrite it — merge
+  the on/off check into the existing file (Next allows only one).
+- **Tailwind v3** → `tailwind.config` `content` must include
+  `./app/**/*.{ts,tsx}`. Tailwind v4 needs nothing.
+- **Not Next.js** (e.g. React + Vite) → this setup doesn't apply.
+- The variable is `PROJECT_CONTROL_URL` — never `NEXT_PUBLIC_…`. Empty or
+  missing = switch disabled, the site always runs.
+
+**Test once**
+
+1. Open the copied URL in a browser → `"clientEnabled":true`.
+2. Visit `<client-site>/unavailable` → redirects to the homepage.
+3. Switch **Website** off here, wait about a minute, refresh the client site →
+   "We'll be back soon".
+4. Switch it back on → normal again after about a minute.
+
+**Safety:** the client site **fails open** — if this API is down, slow (1.5 s
+timeout) or the record is deleted, the client site stays on.
 
 ## How it works
 
